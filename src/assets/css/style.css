@@ -1,0 +1,466 @@
+/*
+ * KGE Technologies — Employee Background Check Portal
+ * ─────────────────────────────────────────────────
+ */
+
+/* ── Design ───────────────────────────────── */
+:root {
+    --primary:        #2563EB;
+    --primary-hover:  #1D4ED8;
+    --primary-light:  rgba(37, 99, 235, 0.08);
+
+    --surface:        rgba(255, 255, 255, 0.72);
+    --surface-solid:  #ffffff;
+
+    --text-strong:    #0F172A;
+    --text-body:      #1E293B;
+    --text-muted:     #64748B;
+    --text-placeholder: #94A3B8;
+
+    --input-bg:       #F1F5F9;
+    --input-border:   #E2E8F0;
+    --input-border-focus: var(--primary);
+
+    --table-head-bg:  #F8FAFC;
+    --table-row-alt:  #FAFBFD;
+    --table-border:   #E2E8F0;
+
+    --radius-sm:  8px;
+    --radius-md:  14px;
+    --radius-lg:  24px;
+    --radius-xl:  32px;
+
+    --shadow-card:  0 20px 60px -10px rgba(37, 99, 235, 0.18),
+                    0 4px 16px -4px rgba(0, 0, 0, 0.08);
+    --shadow-input: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    --shadow-btn:   0 4px 14px rgba(15, 23, 42, 0.35);
+
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Reset ───────────────────────────────────────── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ── Base ────────────────────────────────────────── */
+body {
+    font-family: var(--font);
+    background: #E8F0FE;
+    color: var(--text-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Full-screen wrapper ─────────────────────────── */
+.app-card {
+    width: 100vw;
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+/* ── Ambient background blobs ────────────────────── */
+.ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.ambient-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.35;
+    animation: floatBlob 22s infinite alternate ease-in-out;
+}
+
+.blob-primary {
+    width: 55vw; height: 55vw;
+    top: -15%; left: -5%;
+    background: #3B82F6;
+    animation-delay: 0s;
+}
+
+.blob-secondary {
+    width: 45vw; height: 45vw;
+    bottom: -15%; right: -5%;
+    background: #6366F1;
+    animation-delay: -8s;
+}
+
+.blob-accent {
+    width: 35vw; height: 35vw;
+    top: 40%; left: 35%;
+    background: #93C5FD;
+    animation-delay: -15s;
+    opacity: 0.25;
+}
+
+@keyframes floatBlob {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(4%, 8%) scale(1.08); }
+    100% { transform: translate(-3%, -6%) scale(0.94); }
+}
+
+/* ── center panel ──────────────────────────────────── */
+.center-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+    position: relative;
+    z-index: 2;
+    overflow-y: auto;
+    scroll-padding-top: 1rem;
+}
+
+/* ── Logo ────────────────────────────────────────── */
+.logo-wrapper {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    z-index: 10;
+}
+
+.logo-wrapper img {
+    width: clamp(120px, 10vw, 180px);
+    height: auto;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+@media (max-width: 900px) {
+    .logo-wrapper {
+        position: relative;
+        top: 0;
+        left: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .logo-wrapper img {
+        width: 140px;
+    }
+}
+
+/* ── Glass card ──────────────────────────────────── */
+.form-wrapper {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 0; /* children control their own spacing */
+}
+
+/* ── Form heading ────────────────────────────────── */
+.form-header {
+    margin-bottom: 1.75rem;
+    text-align: center;
+}
+
+.form-header h1 {
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 600;
+    color: var(--text-strong);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+/* ── Form layout ─────────────────────────────────── */
+#verification-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+/* ── Input group (label + input together) ────────── */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;           /* ← tight, consistent label-to-input gap */
+}
+input::placeholder {
+  color: #333333;   /* Base color */
+  opacity: 0.4;     /* Blurs/fades the visibility (Values from 0 to 1) */
+}
+
+.input-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-left: 0.25rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    user-select: none;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-family: var(--font);
+    color: var(--text-body);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    /* ── Fix browser autofill yellow background ─── */
+    -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+    -webkit-text-fill-color: var(--text-body) !important;
+}
+
+.input-group input::placeholder {
+    color: var(--text-placeholder);
+}
+
+.input-group input:focus {
+    background: var(--surface-solid);
+    border-color: var(--input-border-focus);
+    box-shadow: var(--shadow-input);
+    /* Override autofill on focus too */
+    -webkit-box-shadow: var(--shadow-input), 0 0 0 1000px var(--surface-solid) inset !important;
+}
+
+/* ── Preview table ───────────────────────────────── */
+.preview-table-wrapper {
+    width: 100%;
+    border: 1.5px solid var(--table-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface-solid);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    text-align: left;
+    table-layout: fixed;
+}
+
+.preview-table thead tr {
+    background: var(--table-head-bg);
+    border-bottom: 1.5px solid var(--table-border);
+}
+
+.preview-table th {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-strong);
+}
+
+.preview-table td {
+    padding: 0.62rem 0.9rem;
+    border-bottom: 1px solid var(--table-border);
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.preview-table tr:last-child td {
+    border-bottom: none;
+}
+
+.preview-table tr:nth-child(even) {
+    background: var(--table-row-alt);
+}
+
+.preview-table td.preview-field {
+    width: 44%;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-right: 1px solid var(--table-border);
+    background: var(--table-head-bg);
+}
+
+.preview-table td.preview-value {
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: normal;
+    word-break: break-word;
+    transition: color 0.2s ease, font-weight 0.2s ease;
+}
+
+.preview-table td.preview-value.filled {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* ── Submit button ───────────────────────────────── */
+.submit-btn {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: var(--text-strong);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-family: var(--font);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: var(--shadow-btn);
+    transition: background 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+}
+
+.submit-btn:hover {
+    background: #1E293B;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.45);
+}
+
+.submit-btn:active {
+    transform: scale(0.98);
+    box-shadow: none;
+}
+
+/* ── Footer ──────────────────────────────────────── */
+.card-footer {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 1.25rem;
+    padding-bottom: 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-strong);
+    letter-spacing: 0.01em;
+}
+
+/* ── PDF Modal ───────────────────────────────────── */
+.pdf-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: clamp(1rem, 3vw, 2rem);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.pdf-modal.active {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.pdf-container {
+    width: 100%;
+    max-width: 900px;
+    height: 90vh;
+    background: var(--surface-solid);
+    border-radius: var(--radius-xl);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1001;
+    overflow: hidden;
+    box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.3);
+    transform: scale(0.94) translateY(24px);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pdf-modal.active .pdf-container {
+    transform: scale(1) translateY(0);
+}
+
+.pdf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.125rem 1.75rem;
+    border-bottom: 1px solid var(--table-border);
+    background: var(--table-head-bg);
+}
+
+.pdf-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+.icon-btn {
+    background: transparent;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover {
+    background: var(--input-border);
+    color: var(--text-strong);
+}
+
+.pdf-content {
+    flex: 1;
+    background: #E8EEFA;
+    padding: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+.pdf-viewer {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: var(--radius-md);
+    background: white;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Utility ─────────────────────────────────────── */
+.text-center { text-align: center; }
+
+/* ── Responsive ──────────────────────────────────── */
+@media (max-width: 600px) {
+    .form-wrapper {
+        padding: 1.75rem 1.25rem;
+    }
+
+    .logo-wrapper {
+        margin-bottom: 1.25rem;
+    }
+}
